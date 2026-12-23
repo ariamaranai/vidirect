@@ -1,22 +1,20 @@
 onunhandledrejection = e => e.preventDefault();
 {
-  let { action, contextMenus, downloads, runtime, scripting, tabs } = chrome;
-  let host;
-  let f = (a, b) =>
+  let $ = (a, b) =>
     scripting.executeScript({
       target: { tabId: (b ?? a).id, allFrames: !0 },
       world: "MAIN",
       files: ["video.js"]
     }, results =>
-      host = results[0].result
+      $ = results[0].result
     );
-  action.onClicked.addListener(f);
-  contextMenus.onClicked.addListener(f);
+  let { action, contextMenus, downloads, runtime, scripting, tabs } = chrome;
+  action.onClicked.addListener($);
+  contextMenus.onClicked.addListener($);
   downloads.onCreated.addListener(item =>
-    (!item.byExtensionId && item.mime.startsWith("video") && (new URL(item.referrer).host) === host) && (
-      host = 0,
-      downloads.cancel(item.id),
-      downloads.erase({ id: item.id }),
+    (!item.byExtensionId && item.mime.startsWith("video") && (new URL(item.referrer).host) === $) && (
+      downloads.cancel($ = item.id),
+      downloads.erase({ id: $ }),      
       tabs.query({ active: !0, currentWindow: !0 }, tabs =>
         tabs.create({ url: "vidirect.mp4.htm?" + item.finalUrl, index: tabs[0].index + 1 })
       )
